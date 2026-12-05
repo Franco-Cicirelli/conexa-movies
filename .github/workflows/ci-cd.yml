@@ -1,0 +1,115 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches: [main, develop, 'release/*']
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: [main, develop, 'release/*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  branch-policy:
+    name: Branch policy
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_BRANCH: ${{ github.head_ref }}
+      TARGET_BRANCH: ${{ github.base_ref }}
+      SAME_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - name: Check pull request branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE_BRANCH" =~ ^(feature|fix|enhancement)/[a-z0-9]+(-[a-z0-9]+)*$ && "$TARGET_BRANCH" == develop ]]; then
+            exit 0
+          fi
+          if [[ "$SAME_REPOSITORY" == true ]]; then
+            if [[ "$SOURCE_BRANCH" =~ ^release/[a-z0-9]+([.-][a-z0-9]+)*$ && "$TARGET_BRANCH" == main ]]; then
+              exit 0
+            fi
+            if [[ "$SOURCE_BRANCH" =~ ^fix/[a-z0-9]+(-[a-z0-9]+)*$ && ( "$TARGET_BRANCH" == main || "$TARGET_BRANCH" == release/* ) ]]; then
+              exit 0
+            fi
+            if [[ "$SOURCE_BRANCH" == main && "$TARGET_BRANCH" == develop ]]; then
+              exit 0
+            fi
+          fi
+          printf 'Flujo de ramas inválido: %s → %s. Consultá CONTRIBUTING.md.\n' "$SOURCE_BRANCH" "$TARGET_BRANCH"
+          exit 1
+
+  verify:
+    name: CI verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: movies_test
+          POSTGRES_USER: movies
+          POSTGRES_PASSWORD: movies_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U movies -d movies_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://movies:movies_test@127.0.0.1:5432/movies_test
+      DATABASE_URL_TEST: postgresql://movies:movies_test@127.0.0.1:5432/movies_test
+      JWT_SECRET: ci-only-secret-for-the-isolated-test-database
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test -- --runInBand
+      - run: npm run db:migrate
+      - run: npm run test:e2e -- --runInBand
+
+  deploy:
+    name: Deploy to Heroku
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.HEROKU_APP_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: heroku-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Deploy the verified main commit
+        shell: bash
+        env:
+          HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "$HEROKU_APP_NAME" =~ ^[a-z][a-z0-9-]+$ ]]
+          test -n "$HEROKU_API_KEY"
+          latest_main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$latest_main" != "$GITHUB_SHA" ]]; then
+            echo "main avanzó desde esta verificación. Se omitió este deploy."
+            exit 0
+          fi
+          auth=$(printf ':%s' "$HEROKU_API_KEY" | base64 -w 0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://git.heroku.com/.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $auth"
+          git push "https://git.heroku.com/$HEROKU_APP_NAME.git" HEAD:refs/heads/main
