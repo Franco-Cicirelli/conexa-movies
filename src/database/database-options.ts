@@ -11,6 +11,7 @@ export function databaseOptions(): DataSourceOptions {
   return {
     type: 'postgres',
     url,
+    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
     entities: [User, Movie],
     migrations: [CreateUsers1733356800000, CreateMovies1733356800001],
     synchronize: false,

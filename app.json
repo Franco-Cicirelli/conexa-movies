@@ -1,0 +1,23 @@
+{
+  "name": "Conexa Movies",
+  "description": "API de películas con NestJS y PostgreSQL",
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    }
+  ],
+  "addons": [
+    {
+      "plan": "heroku-postgresql:essential-0"
+    }
+  ],
+  "env": {
+    "NODE_ENV": {
+      "value": "production"
+    },
+    "JWT_SECRET": {
+      "description": "Secreto de firma del JWT",
+      "generator": "secret"
+    }
+  }
+}

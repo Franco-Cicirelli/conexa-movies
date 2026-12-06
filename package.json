@@ -15,7 +15,8 @@
     "test": "npm run build && jest --runInBand",
     "test:e2e": "jest --runInBand --testMatch '**/test/*.e2e-spec.cjs'",
     "db:seed:admin": "node --env-file-if-exists=.env dist/users/seed-admin.js",
-    "test:coverage": "npm test -- --coverage --collectCoverageFrom=\"dist/**/*.js\" --coverageReporters=text-summary --coverageReporters=lcov"
+    "test:coverage": "npm test -- --coverage --collectCoverageFrom=\"dist/**/*.js\" --coverageReporters=text-summary --coverageReporters=lcov",
+    "test:e2e:verify": "sh scripts/verify-e2e.sh"
   },
   "repository": {
     "type": "git",
