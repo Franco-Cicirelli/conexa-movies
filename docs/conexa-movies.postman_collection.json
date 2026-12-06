@@ -55,6 +55,15 @@
           }
         }
       }
+    },
+    {
+      "name": "Listar películas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/movies?page=1&limit=20",
+        "description": "Catálogo público paginado."
+      }
     }
   ]
 }
