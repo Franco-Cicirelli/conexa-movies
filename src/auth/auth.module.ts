@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { RateLimitModule } from '../rate-limit/rate-limit.module';
 import { JwtModule } from '@nestjs/jwt';
 import { APP_GUARD } from '@nestjs/core';
 import { UsersModule } from '../users/users.module';
@@ -11,6 +12,7 @@ import { RoleGuard } from './guards/role.guard';
 @Module({
   imports: [
     UsersModule,
+    RateLimitModule,
     JwtModule.registerAsync({
       inject: [jwtConfig.KEY],
       useFactory: ({ secret }: ReturnType<typeof jwtConfig>) => ({ secret }),

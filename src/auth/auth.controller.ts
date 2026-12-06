@@ -5,12 +5,15 @@ import { SignupDto, SignupResponseDto } from './dto/signup.dto';
 import { LoginDto, LoginResponseDto } from './dto/login.dto';
 import { Public } from './guards/access';
 
+import { RateLimit } from '../rate-limit/rate-limit.guard';
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('signup')
+  @RateLimit('signup')
   @Public()
   @ApiOperation({ summary: 'Register a regular user' })
   @ApiCreatedResponse({ type: SignupResponseDto })
@@ -21,6 +24,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @RateLimit('login')
   @Public()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in and obtain a JWT' })
