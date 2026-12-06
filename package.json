@@ -13,7 +13,8 @@
     "db:migrate": "node --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
     "lint": "eslint src",
     "test": "npm run build && jest --runInBand",
-    "test:e2e": "jest --runInBand --testMatch '**/test/*.e2e-spec.cjs'"
+    "test:e2e": "jest --runInBand --testMatch '**/test/*.e2e-spec.cjs'",
+    "db:seed:admin": "node --env-file-if-exists=.env dist/users/seed-admin.js"
   },
   "repository": {
     "type": "git",
