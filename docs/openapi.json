@@ -78,6 +78,49 @@
       }
     },
     "/movies": {
+      "post": {
+        "operationId": "MoviesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovieDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid movie or unexpected properties"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN role required"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "movies"
+        ]
+      },
       "get": {
         "operationId": "MoviesController_list",
         "parameters": [
@@ -291,6 +334,91 @@
           "expiresIn"
         ]
       },
+      "CreateMovieDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "A New Hope",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "1977-05-25"
+          },
+          "director": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "producer": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "openingCrawl": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "MovieDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "A New Hope"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "1977-05-25"
+          },
+          "director": {
+            "type": "string",
+            "nullable": true
+          },
+          "producer": {
+            "type": "string",
+            "nullable": true
+          },
+          "openingCrawl": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "releaseDate",
+          "director",
+          "producer",
+          "openingCrawl",
+          "episodeNumber"
+        ]
+      },
       "MovieSummaryDto": {
         "type": "object",
         "properties": {
@@ -339,50 +467,6 @@
           "page",
           "limit",
           "total"
-        ]
-      },
-      "MovieDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string",
-            "example": "A New Hope"
-          },
-          "releaseDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true,
-            "example": "1977-05-25"
-          },
-          "director": {
-            "type": "string",
-            "nullable": true
-          },
-          "producer": {
-            "type": "string",
-            "nullable": true
-          },
-          "openingCrawl": {
-            "type": "string",
-            "nullable": true
-          },
-          "episodeNumber": {
-            "type": "integer",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "releaseDate",
-          "director",
-          "producer",
-          "openingCrawl",
-          "episodeNumber"
         ]
       }
     }

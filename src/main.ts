@@ -18,7 +18,7 @@ async function bootstrap(): Promise<void> {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  for (const name of ['SignupDto', 'LoginDto']) {
+  for (const name of ['SignupDto', 'LoginDto', 'CreateMovieDto']) {
     const schema = document.components?.schemas?.[name];
     if (schema && !('$ref' in schema)) schema.additionalProperties = false;
   }
