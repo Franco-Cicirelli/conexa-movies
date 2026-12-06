@@ -1,0 +1,32 @@
+import { HttpException, Injectable, Logger } from '@nestjs/common';
+import { SwapiClient } from '../swapi/swapi.client';
+import { SyncResultDto } from './dto/sync-result.dto';
+import { MoviesRepository } from './movies.repository';
+
+@Injectable()
+export class MoviesSyncService {
+  private readonly logger = new Logger(MoviesSyncService.name);
+
+  constructor(private readonly swapi: SwapiClient, private readonly movies: MoviesRepository) {}
+
+  async sync(): Promise<SyncResultDto> {
+    const startedAt = performance.now();
+    let received = 0;
+    try {
+      const catalog = await this.swapi.films();
+      received = catalog.length;
+      const applied = await this.movies.applyImportedCatalog(catalog);
+      this.logger.log({ outcome: 'ok', received, applied, durationMs: Math.round(performance.now() - startedAt) });
+      return { received, applied };
+    } catch (error) {
+      this.logger.warn({
+        outcome: 'failed',
+        received,
+        applied: 0,
+        status: error instanceof HttpException ? error.getStatus() : 500,
+        durationMs: Math.round(performance.now() - startedAt),
+      });
+      throw error;
+    }
+  }
+}

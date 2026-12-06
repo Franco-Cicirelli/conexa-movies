@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import {
-  ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse, ApiNotFoundResponse,
+  ApiBadGatewayResponse, ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse,
+  ApiGatewayTimeoutResponse, ApiNotFoundResponse,
   ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Public, RequireRole } from '../auth/guards/access';
@@ -10,11 +11,29 @@ import { CreateMovieDto } from './dto/create-movie.dto';
 import { UpdateMovieDto } from './dto/update-movie.dto';
 import { MovieListDto, MovieListQueryDto } from './dto/movie-list.dto';
 import { MoviesService } from './movies.service';
+import { MoviesSyncService } from './movies-sync.service';
+import { SyncResultDto } from './dto/sync-result.dto';
 
 @ApiTags('movies')
 @Controller('movies')
 export class MoviesController {
-  constructor(private readonly movies: MoviesService) {}
+  constructor(
+    private readonly movies: MoviesService,
+    private readonly synchronization: MoviesSyncService,
+  ) {}
+
+  @Post('sync')
+  @HttpCode(HttpStatus.OK)
+  @RequireRole(UserRole.Admin)
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: SyncResultDto })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid token' })
+  @ApiForbiddenResponse({ description: 'ADMIN role required' })
+  @ApiBadGatewayResponse({ description: 'SWAPI failed or returned an invalid catalog' })
+  @ApiGatewayTimeoutResponse({ description: 'SWAPI timed out' })
+  sync(): Promise<SyncResultDto> {
+    return this.synchronization.sync();
+  }
 
   @Post()
   @RequireRole(UserRole.Admin)
