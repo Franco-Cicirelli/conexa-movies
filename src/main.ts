@@ -18,9 +18,9 @@ async function bootstrap(): Promise<void> {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  const signupSchema = document.components?.schemas?.SignupDto;
-  if (signupSchema && !('$ref' in signupSchema)) {
-    signupSchema.additionalProperties = false;
+  for (const name of ['SignupDto', 'LoginDto']) {
+    const schema = document.components?.schemas?.[name];
+    if (schema && !('$ref' in schema)) schema.additionalProperties = false;
   }
   SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: '/docs/openapi.json' });
 

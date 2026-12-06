@@ -1,6 +1,6 @@
 # Conexa Movies API
 
-API REST de películas. El primer endpoint disponible es `POST /auth/signup`.
+API REST de películas. Están disponibles `POST /auth/signup` y `POST /auth/login`.
 
 ## Desarrollo local
 
@@ -9,13 +9,16 @@ Requiere Node.js 24, npm y Docker Compose.
 ```sh
 npm ci
 cp .env.example .env
+# Reemplazá JWT_SECRET en .env con un secreto generado con: openssl rand -hex 32
 docker compose up -d --wait postgres
 npm run build
 npm run db:migrate
 npm run start:dev
 ```
 
-`PORT` define el puerto HTTP y `DATABASE_URL` apunta a PostgreSQL. Mantené las credenciales reales fuera del repositorio.
+`PORT` define el puerto HTTP y `DATABASE_URL` apunta a PostgreSQL. `JWT_SECRET` es obligatorio y `JWT_TTL_SECONDS` controla la vigencia del token (900 segundos por defecto). Si ya tenías un `.env`, agregale esas variables sin sobrescribir las anteriores. Mantené las credenciales reales fuera del repositorio.
+
+Registrá un usuario y enviá el mismo email y contraseña a `POST /auth/login` para obtener el token Bearer. Un email desconocido o una contraseña incorrecta devuelven el mismo `401`.
 
 ## API y pruebas
 
