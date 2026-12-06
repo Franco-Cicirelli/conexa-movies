@@ -18,6 +18,7 @@ function record(series: Map<string, Measurement>, label: string, elapsedMs: numb
 export class ApiMetrics {
   private readonly http = new Map<string, Measurement>();
   private readonly syncs = new Map<string, Measurement>();
+  private readonly cache = { hit: 0, miss: 0 };
   private received = 0;
   private applied = 0;
 
@@ -31,9 +32,14 @@ export class ApiMetrics {
     this.applied += applied;
   }
 
+  movieCache(event: keyof ApiMetrics['cache']): void {
+    this.cache[event] += 1;
+  }
+
   snapshot() {
     return {
       http: Object.fromEntries(this.http),
+      movieListCache: { ...this.cache },
       sync: { requests: Object.fromEntries(this.syncs), received: this.received, applied: this.applied },
     };
   }
