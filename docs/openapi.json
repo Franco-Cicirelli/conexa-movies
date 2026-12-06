@@ -137,6 +137,9 @@
           "502": {
             "description": "SWAPI failed or returned an invalid catalog"
           },
+          "503": {
+            "description": "SWAPI circuit is open"
+          },
           "504": {
             "description": "SWAPI timed out"
           }
