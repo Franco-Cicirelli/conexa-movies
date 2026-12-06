@@ -91,3 +91,7 @@ Por proceso y ventana de 60 segundos: `AUTH_RATE_LIMIT_PER_MINUTE` (30) se aplic
 Por defecto se usa la IP del socket y no se confía en cabeceras reenviadas. Activá `RATE_LIMIT_TRUST_HEROKU_ROUTER=true` **solo** en un dyno Common Runtime accesible exclusivamente por el [router de Heroku](https://devcenter.heroku.com/articles/http-routing#heroku-headers), que agrega a la derecha la IP que observó. Los valores previos de la cabecera no se usan. Si hay un proxy adicional, la cuota puede agrupar a sus clientes en su IP.
 
 La importación dedica hasta 5 segundos a SWAPI incluyendo backoff y jitter, con un máximo de tres intentos de hasta 1,8 segundos cada uno para fallos transitorios. Un payload inválido no se reintenta. Después de tres fallos consecutivos de sincronización atribuibles a SWAPI, el circuito se abre por 30 segundos y devuelve `503` sin contactar al proveedor. Después deja pasar una sola sonda; el listado local no depende del circuito.
+
+## Caché del catálogo
+
+El listado público guarda hasta 200 combinaciones de página y tamaño por 30 segundos en cada proceso. Tras una escritura exitosa, se descartan las entradas locales. Las solicitudes simultáneas de la misma página comparten una sola consulta en curso; las demás páginas pueden cargarse por separado. Las métricas internas muestran `hit`, `miss` (carga iniciada) y `joined` (petición que compartió una carga pendiente).

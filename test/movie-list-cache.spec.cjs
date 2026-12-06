@@ -31,3 +31,37 @@ it('does not cache failures or restore an entry across invalidation', async () =
   await expect(read).resolves.toEqual({ total: 0 });
   await expect(cache.getOrLoad('page', async () => ({ total: 1 }))).resolves.toEqual({ total: 1 });
 });
+
+it('coalesces a burst per key and lets other pages resolve independently', async () => {
+  const cache = new MovieListCache({ movieCache() {} });
+  const first = Promise.withResolvers();
+  const load = jestApi.fn(() => first.promise);
+  const burst = Array.from({ length: 20 }, () => cache.getOrLoad('1:20', load));
+  await expect(cache.getOrLoad('2:20', async () => ({ page: 2 }))).resolves.toEqual({ page: 2 });
+  expect(load).toHaveBeenCalledTimes(1);
+  first.resolve({ page: 1 });
+  await expect(Promise.all(burst)).resolves.toEqual(Array(20).fill({ page: 1 }));
+});
+
+it('shares errors, then starts fresh and preserves newer pending work during invalidation', async () => {
+  const cache = new MovieListCache({ movieCache() {} });
+  const failedLoad = jestApi.fn(() => { throw new Error('failed'); });
+  const responses = await Promise.allSettled([
+    cache.getOrLoad('page', failedLoad), cache.getOrLoad('page', failedLoad),
+  ]);
+  expect(failedLoad).toHaveBeenCalledTimes(1);
+  expect(responses.map(({ reason }) => reason.message)).toEqual(['failed', 'failed']);
+
+  const old = Promise.withResolvers();
+  const newer = Promise.withResolvers();
+  const oldRequest = cache.getOrLoad('page', () => old.promise);
+  cache.invalidate();
+  const newRequest = cache.getOrLoad('page', () => newer.promise);
+  old.resolve({ total: 0 });
+  await expect(oldRequest).resolves.toEqual({ total: 0 });
+  const unexpectedLoad = jestApi.fn();
+  const joined = cache.getOrLoad('page', unexpectedLoad);
+  newer.resolve({ total: 1 });
+  await expect(Promise.all([newRequest, joined])).resolves.toEqual([{ total: 1 }, { total: 1 }]);
+  expect(unexpectedLoad).not.toHaveBeenCalled();
+});
