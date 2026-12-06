@@ -1,6 +1,11 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Public } from '../auth/guards/access';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse, ApiNotFoundResponse,
+  ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { Public, RequireRole } from '../auth/guards/access';
+import { UserRole } from '../users/user.entity';
+import { MovieDetailDto } from './dto/movie-detail.dto';
 import { MovieListDto, MovieListQueryDto } from './dto/movie-list.dto';
 import { MoviesService } from './movies.service';
 
@@ -15,5 +20,18 @@ export class MoviesController {
   @ApiBadRequestResponse({ description: 'Invalid pagination' })
   list(@Query() query: MovieListQueryDto): Promise<MovieListDto> {
     return this.movies.list(query);
+  }
+
+  @Get(':id')
+  @RequireRole(UserRole.User)
+  @ApiBearerAuth()
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: MovieDetailDto })
+  @ApiBadRequestResponse({ description: 'Invalid movie UUID' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid token' })
+  @ApiForbiddenResponse({ description: 'USER role required' })
+  @ApiNotFoundResponse({ description: 'Movie not found' })
+  detail(@Param('id', ParseUUIDPipe) id: string): Promise<MovieDetailDto> {
+    return this.movies.detail(id);
   }
 }
