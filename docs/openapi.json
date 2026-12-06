@@ -31,6 +31,18 @@
           },
           "409": {
             "description": "Email already registered"
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
           }
         },
         "summary": "Register a regular user",
@@ -69,6 +81,18 @@
           },
           "401": {
             "description": "Invalid credentials"
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
           }
         },
         "summary": "Sign in and obtain a JWT",
@@ -98,8 +122,23 @@
           "403": {
             "description": "ADMIN role required"
           },
+          "429": {
+            "description": "Rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
           "502": {
             "description": "SWAPI failed or returned an invalid catalog"
+          },
+          "503": {
+            "description": "SWAPI circuit is open"
           },
           "504": {
             "description": "SWAPI timed out"
@@ -352,7 +391,7 @@
   "info": {
     "title": "Conexa Movies API",
     "description": "",
-    "version": "0.1.0",
+    "version": "1.1.0",
     "contact": {}
   },
   "tags": [],

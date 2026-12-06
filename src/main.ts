@@ -1,14 +1,15 @@
 import 'reflect-metadata';
+import { ConsoleLogger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { logger: new ConsoleLogger({ json: true }) });
 
   const config = new DocumentBuilder()
     .setTitle('Conexa Movies API')
-    .setVersion('0.1.0')
+    .setVersion('1.1.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);

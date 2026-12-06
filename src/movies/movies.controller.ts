@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPi
 import {
   ApiBadGatewayResponse, ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse,
   ApiGatewayTimeoutResponse, ApiNotFoundResponse,
-  ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
+  ApiServiceUnavailableResponse, ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Public, RequireRole } from '../auth/guards/access';
 import { UserRole } from '../users/user.entity';
@@ -14,6 +14,8 @@ import { MoviesService } from './movies.service';
 import { MoviesSyncService } from './movies-sync.service';
 import { SyncResultDto } from './dto/sync-result.dto';
 
+import { RateLimit } from '../rate-limit/rate-limit.guard';
+
 @ApiTags('movies')
 @Controller('movies')
 export class MoviesController {
@@ -23,6 +25,7 @@ export class MoviesController {
   ) {}
 
   @Post('sync')
+  @RateLimit('sync')
   @HttpCode(HttpStatus.OK)
   @RequireRole(UserRole.Admin)
   @ApiBearerAuth()
@@ -31,6 +34,7 @@ export class MoviesController {
   @ApiForbiddenResponse({ description: 'ADMIN role required' })
   @ApiBadGatewayResponse({ description: 'SWAPI failed or returned an invalid catalog' })
   @ApiGatewayTimeoutResponse({ description: 'SWAPI timed out' })
+  @ApiServiceUnavailableResponse({ description: 'SWAPI circuit is open' })
   sync(): Promise<SyncResultDto> {
     return this.synchronization.sync();
   }
