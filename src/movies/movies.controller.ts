@@ -1,11 +1,12 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse, ApiNotFoundResponse,
-  ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
+  ApiCreatedResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Public, RequireRole } from '../auth/guards/access';
 import { UserRole } from '../users/user.entity';
 import { MovieDetailDto } from './dto/movie-detail.dto';
+import { CreateMovieDto } from './dto/create-movie.dto';
 import { MovieListDto, MovieListQueryDto } from './dto/movie-list.dto';
 import { MoviesService } from './movies.service';
 
@@ -13,6 +14,17 @@ import { MoviesService } from './movies.service';
 @Controller('movies')
 export class MoviesController {
   constructor(private readonly movies: MoviesService) {}
+
+  @Post()
+  @RequireRole(UserRole.Admin)
+  @ApiBearerAuth()
+  @ApiCreatedResponse({ type: MovieDetailDto })
+  @ApiBadRequestResponse({ description: 'Invalid movie or unexpected properties' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid token' })
+  @ApiForbiddenResponse({ description: 'ADMIN role required' })
+  create(@Body() input: CreateMovieDto): Promise<MovieDetailDto> {
+    return this.movies.create(input);
+  }
 
   @Get()
   @Public()
