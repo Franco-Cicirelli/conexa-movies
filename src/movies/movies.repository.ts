@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Movie } from './movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
+import { UpdateMovieDto } from './dto/update-movie.dto';
 
 @Injectable()
 export class MoviesRepository {
@@ -22,6 +23,16 @@ export class MoviesRepository {
 
   findActive(id: string): Promise<Movie | null> {
     return this.movies.findOneBy({ id });
+  }
+
+  updateActive(id: string, input: UpdateMovieDto): Promise<Movie | null> {
+    return this.movies.manager.transaction(async (manager) => {
+      const result = await manager.createQueryBuilder().update(Movie)
+        .set({ ...input, customized: () => 'customized OR swapi_uid IS NOT NULL' })
+        .where('id = :id AND deleted_at IS NULL', { id })
+        .execute();
+      return result.affected ? manager.findOneBy(Movie, { id }) : null;
+    });
   }
 
   list(offset: number, limit: number): Promise<[Movie[], number]> {

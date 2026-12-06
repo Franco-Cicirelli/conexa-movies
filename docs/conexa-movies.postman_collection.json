@@ -128,6 +128,39 @@
           }
         }
       }
+    },
+    {
+      "name": "Editar película",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Actualiza los campos enviados. Requiere ADMIN.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Título actualizado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
     }
   ]
 }

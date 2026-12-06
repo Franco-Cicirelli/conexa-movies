@@ -4,6 +4,7 @@ import { MovieListDto, MovieListQueryDto } from './dto/movie-list.dto';
 import { MoviesRepository } from './movies.repository';
 import { Movie } from './movie.entity';
 import { CreateMovieDto } from './dto/create-movie.dto';
+import { UpdateMovieDto } from './dto/update-movie.dto';
 
 @Injectable()
 export class MoviesService {
@@ -15,6 +16,15 @@ export class MoviesService {
 
   async detail(id: string): Promise<MovieDetailDto> {
     const movie = await this.movies.findActive(id);
+    if (!movie) throw new NotFoundException('Movie not found');
+    return this.toDetail(movie);
+  }
+
+  async update(id: string, input: UpdateMovieDto): Promise<MovieDetailDto> {
+    if (!Object.values(input).some((value) => value !== undefined)) {
+      throw new BadRequestException('Provide at least one movie field');
+    }
+    const movie = await this.movies.updateActive(id, input);
     if (!movie) throw new NotFoundException('Movie not found');
     return this.toDetail(movie);
   }

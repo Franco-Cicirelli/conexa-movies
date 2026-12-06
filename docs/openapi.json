@@ -213,6 +213,62 @@
         "tags": [
           "movies"
         ]
+      },
+      "patch": {
+        "operationId": "MoviesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMovieDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid movie fields or UUID"
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN role required"
+          },
+          "404": {
+            "description": "Movie not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "movies"
+        ]
       }
     }
   },
@@ -468,6 +524,45 @@
           "limit",
           "total"
         ]
+      },
+      "UpdateMovieDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "A New Hope",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "example": "1977-05-25"
+          },
+          "director": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "producer": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "openingCrawl": {
+            "type": "string",
+            "nullable": true
+          },
+          "episodeNumber": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
       }
     }
   }
