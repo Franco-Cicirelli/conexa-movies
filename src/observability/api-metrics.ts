@@ -18,7 +18,7 @@ function record(series: Map<string, Measurement>, label: string, elapsedMs: numb
 export class ApiMetrics {
   private readonly http = new Map<string, Measurement>();
   private readonly syncs = new Map<string, Measurement>();
-  private readonly cache = { hit: 0, miss: 0 };
+  private readonly cache = { hit: 0, miss: 0, joined: 0 };
   private received = 0;
   private applied = 0;
 
