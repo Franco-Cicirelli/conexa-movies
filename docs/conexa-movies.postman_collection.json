@@ -7,6 +7,14 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000"
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "movieId",
+      "value": ""
     }
   ],
   "item": [
@@ -63,6 +71,25 @@
         "header": [],
         "url": "{{baseUrl}}/movies?page=1&limit=20",
         "description": "Catálogo público paginado."
+      }
+    },
+    {
+      "name": "Ver detalle de película",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Requiere un token de rol USER (ADMIN recibe 403)."
       }
     }
   ]

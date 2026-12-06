@@ -34,8 +34,10 @@ Para probar el endpoint contra una base aislada, con la aplicación de desarroll
 ```sh
 docker compose up -d --wait postgres-test
 export DATABASE_URL=postgresql://conexa:conexa@127.0.0.1:5433/conexa_test
+export ADMIN_EMAIL=endpoint-tests@example.com ADMIN_PASSWORD=endpoint-tests-password
 npm run db:migrate
+npm run db:seed:admin
 npm start
 ```
 
-En otra terminal, ejecutá `npm run test:e2e`. Si la API usa otro puerto, indicá su URL con `TEST_BASE_URL`.
+En otra terminal, ejecutá `npm run test:e2e`. Si cambiaste las variables del ejemplo, exportá también las mismas credenciales de prueba y `DATABASE_URL` en esa terminal; si la API usa otro puerto, indicá su URL con `TEST_BASE_URL`.

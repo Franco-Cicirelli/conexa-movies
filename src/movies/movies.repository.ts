@@ -7,6 +7,10 @@ import { Movie } from './movie.entity';
 export class MoviesRepository {
   constructor(@InjectRepository(Movie) private readonly movies: Repository<Movie>) {}
 
+  findActive(id: string): Promise<Movie | null> {
+    return this.movies.findOneBy({ id });
+  }
+
   list(offset: number, limit: number): Promise<[Movie[], number]> {
     return this.movies.findAndCount({
       select: { id: true, title: true, releaseDate: true },

@@ -1,10 +1,23 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { MovieDetailDto } from './dto/movie-detail.dto';
 import { MovieListDto, MovieListQueryDto } from './dto/movie-list.dto';
 import { MoviesRepository } from './movies.repository';
+import { Movie } from './movie.entity';
 
 @Injectable()
 export class MoviesService {
   constructor(private readonly movies: MoviesRepository) {}
+
+  async detail(id: string): Promise<MovieDetailDto> {
+    const movie = await this.movies.findActive(id);
+    if (!movie) throw new NotFoundException('Movie not found');
+    return this.toDetail(movie);
+  }
+
+  private toDetail(movie: Movie): MovieDetailDto {
+    const { id, title, releaseDate, director, producer, openingCrawl, episodeNumber } = movie;
+    return { id, title, releaseDate, director, producer, openingCrawl, episodeNumber };
+  }
 
   async list({ page, limit }: MovieListQueryDto): Promise<MovieListDto> {
     const offset = (page - 1) * limit;
