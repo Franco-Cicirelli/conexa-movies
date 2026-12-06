@@ -161,6 +161,25 @@
           }
         }
       }
+    },
+    {
+      "name": "Eliminar película",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Baja lógica. Requiere ADMIN y devuelve 204 sin cuerpo."
+      }
     }
   ]
 }
