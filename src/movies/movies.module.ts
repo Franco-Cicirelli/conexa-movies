@@ -5,10 +5,11 @@ import { MoviesController } from './movies.controller';
 import { MoviesRepository } from './movies.repository';
 import { MoviesService } from './movies.service';
 import { SwapiModule } from '../swapi/swapi.module';
+import { ObservabilityModule } from '../observability/observability.module';
 import { MoviesSyncService } from './movies-sync.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Movie]), SwapiModule],
+  imports: [TypeOrmModule.forFeature([Movie]), SwapiModule, ObservabilityModule],
   controllers: [MoviesController],
   providers: [MoviesRepository, MoviesService, MoviesSyncService],
 })

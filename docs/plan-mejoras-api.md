@@ -16,3 +16,7 @@ El objetivo es medir la API, reducir consultas repetidas y limitar el impacto de
 La caché, el rate limiter y single-flight en memoria operan **por proceso**: se reinician con el dyno y no comparten estado entre réplicas. Con varios dynos, una escritura invalida solo la caché del proceso que la ejecutó; las demás pueden devolver datos anteriores hasta que venza el TTL. Si se requiere invalidación inmediata o cuotas globales, decidir el mecanismo distribuido antes de escalar, no por anticipado.
 
 Para cerrar cada etapa: lint, build y unitarias, pruebas HTTP sobre PostgreSQL aislado y SWAPI simulado cuando corresponda. Usar carga local controlada para comparar latencia, consultas a PostgreSQL, uso de memoria y errores antes y después, sin generar tráfico de prueba en producción.
+
+## Línea base local
+
+Con Node 24, PostgreSQL de pruebas y una sola instancia: 20 solicitudes de calentamiento y luego 100 solicitudes secuenciales a `GET /movies?page=1&limit=20`. Antes de la caché: p50 **1,14 ms**, p95 **1,51 ms**, **0 errores**. No es un objetivo de producción.

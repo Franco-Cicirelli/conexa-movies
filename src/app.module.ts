@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { jwtConfig } from './auth/jwt.config';
 import { databaseOptions } from './database/database-options';
 import { MoviesModule } from './movies/movies.module';
+import { ObservabilityModule } from './observability/observability.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { MoviesModule } from './movies/movies.module';
     TypeOrmModule.forRootAsync({ useFactory: databaseOptions }),
     AuthModule,
     MoviesModule,
+    ObservabilityModule,
   ],
   providers: [{
     provide: APP_PIPE,

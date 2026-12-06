@@ -20,7 +20,7 @@ it('maps a provider catalog and rejects invalid entries or duplicate UIDs', () =
 it('does not call persistence if the provider rejects', async () => {
   const error = new BadGatewayException();
   const movies = { applyImportedCatalog: jestApi.fn() };
-  const service = new MoviesSyncService({ films: async () => { throw error; } }, movies);
+  const service = new MoviesSyncService({ films: async () => { throw error; } }, movies, { sync: jestApi.fn() });
   service.logger.warn = jestApi.fn();
   await expect(service.sync()).rejects.toBe(error);
   expect(movies.applyImportedCatalog).not.toHaveBeenCalled();
