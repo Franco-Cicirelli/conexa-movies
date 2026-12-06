@@ -7,6 +7,14 @@ import { User, UserRole } from './user.entity';
 export class UsersRepository {
   constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
 
+  findForLogin(email: string): Promise<User | null> {
+    return this.users
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email })
+      .getOne();
+  }
+
   async createRegularUser(email: string, passwordHash: string): Promise<User> {
     try {
       return await this.users.save(this.users.create({ email, passwordHash, role: UserRole.User }));
