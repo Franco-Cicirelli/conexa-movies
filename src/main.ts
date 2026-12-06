@@ -18,10 +18,12 @@ async function bootstrap(): Promise<void> {
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  for (const name of ['SignupDto', 'LoginDto', 'CreateMovieDto']) {
+  for (const name of ['SignupDto', 'LoginDto', 'CreateMovieDto', 'UpdateMovieDto']) {
     const schema = document.components?.schemas?.[name];
     if (schema && !('$ref' in schema)) schema.additionalProperties = false;
   }
+  const updateSchema = document.components?.schemas?.UpdateMovieDto;
+  if (updateSchema && !('$ref' in updateSchema)) updateSchema.minProperties = 1;
   SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: '/docs/openapi.json' });
 
   await app.listen(Number(process.env.PORT ?? 3000));
