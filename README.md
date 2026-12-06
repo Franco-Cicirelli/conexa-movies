@@ -20,6 +20,8 @@ npm run start:dev
 
 Registrá un usuario y enviá el mismo email y contraseña a `POST /auth/login` para obtener el token Bearer. Un email desconocido o una contraseña incorrecta devuelven el mismo `401`.
 
+Para crear un administrador, configurá `ADMIN_EMAIL` y `ADMIN_PASSWORD` en `.env` y ejecutá `npm run db:seed:admin` después de compilar y migrar. Repetir el seed no cambia una cuenta ADMIN existente ni convierte una cuenta USER en ADMIN.
+
 ## API y pruebas
 
 - [Swagger UI](http://localhost:3000/docs)

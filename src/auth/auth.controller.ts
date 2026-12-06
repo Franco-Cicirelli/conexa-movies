@@ -3,6 +3,7 @@ import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiOkRe
 import { AuthService } from './auth.service';
 import { SignupDto, SignupResponseDto } from './dto/signup.dto';
 import { LoginDto, LoginResponseDto } from './dto/login.dto';
+import { Public } from './guards/access';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -10,6 +11,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('signup')
+  @Public()
   @ApiOperation({ summary: 'Register a regular user' })
   @ApiCreatedResponse({ type: SignupResponseDto })
   @ApiBadRequestResponse({ description: 'Invalid input or unexpected properties' })
@@ -19,6 +21,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Public()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in and obtain a JWT' })
   @ApiOkResponse({ type: LoginResponseDto })
