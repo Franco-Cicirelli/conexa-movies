@@ -77,3 +77,9 @@ El verificador migra la base, crea el ADMIN, arranca y detiene su propia API y c
 El [flujo de ramas](CONTRIBUTING.md) define los PR hacia `develop`. GitHub Actions corre lint, build, unitarias y E2E sobre PostgreSQL 17. El despliegue solo se habilita desde `main` tras pasar CI y con la variable de repositorio `HEROKU_APP_NAME` y el secreto `HEROKU_API_KEY` del entorno `production`.
 
 La app en Heroku necesita Heroku Postgres (`DATABASE_URL`), `NODE_ENV=production` y `JWT_SECRET`. En producción la conexión PostgreSQL usa TLS; el [Procfile](Procfile) ejecuta las migraciones en la fase `release`. El seed de administrador es un comando explícito y no se ejecuta durante el despliegue.
+
+## Observabilidad
+
+La API emite logs JSON con ruta, estado, duración e ID de solicitud generado por el servidor. Usá el encabezado `X-Request-Id` para buscar el evento HTTP en stdout o en los logs de Heroku. No se registran cuerpos ni credenciales.
+
+`GET /internal/metrics` (Bearer ADMIN) devuelve acumulados por proceso de tráfico, latencia y sincronización. Cada serie incluye `count`, `totalMs` y `maxMs`; el promedio es `totalMs / count`. Los acumulados se reinician cuando se reinicia el proceso y no se suman automáticamente entre dynos.

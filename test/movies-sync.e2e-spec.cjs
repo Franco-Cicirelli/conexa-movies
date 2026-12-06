@@ -92,4 +92,7 @@ it('returns 502 or 504 without modifying the catalog or taking local reads offli
   await sync().expect(502);
   const pending = new Promise((onRequest) => { response = { onRequest }; });
   await Promise.all([sync().expect(504), pending.then(() => api.get('/movies').expect(200))]);
+  const metrics = await api.get('/internal/metrics').auth(admin, { type: 'bearer' }).expect(200);
+  expect(metrics.body.sync.requests['502'].count).toBe(2);
+  expect(metrics.body.sync.requests['504'].count).toBe(1);
 }, 12000);
