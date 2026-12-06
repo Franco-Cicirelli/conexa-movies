@@ -180,6 +180,25 @@
         "url": "{{baseUrl}}/movies/{{movieId}}",
         "description": "Baja lógica. Requiere ADMIN y devuelve 204 sin cuerpo."
       }
+    },
+    {
+      "name": "Sincronizar películas desde SWAPI",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/sync",
+        "description": "Requiere ADMIN. Devuelve los conteos received y applied."
+      }
     }
   ]
 }

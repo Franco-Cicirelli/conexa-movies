@@ -77,6 +77,44 @@
         ]
       }
     },
+    "/movies/sync": {
+      "post": {
+        "operationId": "MoviesController_sync",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid token"
+          },
+          "403": {
+            "description": "ADMIN role required"
+          },
+          "502": {
+            "description": "SWAPI failed or returned an invalid catalog"
+          },
+          "504": {
+            "description": "SWAPI timed out"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "movies"
+        ]
+      }
+    },
     "/movies": {
       "post": {
         "operationId": "MoviesController_create",
@@ -427,6 +465,25 @@
           "accessToken",
           "tokenType",
           "expiresIn"
+        ]
+      },
+      "SyncResultDto": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 6
+          },
+          "applied": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 0
+          }
+        },
+        "required": [
+          "received",
+          "applied"
         ]
       },
       "CreateMovieDto": {
