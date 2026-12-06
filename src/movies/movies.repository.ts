@@ -25,6 +25,13 @@ export class MoviesRepository {
     return this.movies.findOneBy({ id });
   }
 
+  async deleteActive(id: string): Promise<boolean> {
+    const result = await this.movies.createQueryBuilder().softDelete()
+      .where('id = :id AND deleted_at IS NULL', { id })
+      .execute();
+    return Boolean(result.affected);
+  }
+
   updateActive(id: string, input: UpdateMovieDto): Promise<Movie | null> {
     return this.movies.manager.transaction(async (manager) => {
       const result = await manager.createQueryBuilder().update(Movie)

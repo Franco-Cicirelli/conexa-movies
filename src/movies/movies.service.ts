@@ -20,6 +20,10 @@ export class MoviesService {
     return this.toDetail(movie);
   }
 
+  async delete(id: string): Promise<void> {
+    if (!(await this.movies.deleteActive(id))) throw new NotFoundException('Movie not found');
+  }
+
   async update(id: string, input: UpdateMovieDto): Promise<MovieDetailDto> {
     if (!Object.values(input).some((value) => value !== undefined)) {
       throw new BadRequestException('Provide at least one movie field');

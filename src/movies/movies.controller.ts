@@ -1,7 +1,7 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse, ApiBearerAuth, ApiForbiddenResponse, ApiNotFoundResponse,
-  ApiCreatedResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
+  ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiParam, ApiTags, ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Public, RequireRole } from '../auth/guards/access';
 import { UserRole } from '../users/user.entity';
@@ -59,5 +59,19 @@ export class MoviesController {
   @ApiNotFoundResponse({ description: 'Movie not found' })
   update(@Param('id', ParseUUIDPipe) id: string, @Body() input: UpdateMovieDto): Promise<MovieDetailDto> {
     return this.movies.update(id, input);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequireRole(UserRole.Admin)
+  @ApiBearerAuth()
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Invalid movie UUID' })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid token' })
+  @ApiForbiddenResponse({ description: 'ADMIN role required' })
+  @ApiNotFoundResponse({ description: 'Movie not found' })
+  delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.movies.delete(id);
   }
 }
