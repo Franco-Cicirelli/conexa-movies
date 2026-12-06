@@ -76,6 +76,53 @@
           "auth"
         ]
       }
+    },
+    "/movies": {
+      "get": {
+        "operationId": "MoviesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination"
+          }
+        },
+        "tags": [
+          "movies"
+        ]
+      }
     }
   },
   "info": {
@@ -194,6 +241,56 @@
           "accessToken",
           "tokenType",
           "expiresIn"
+        ]
+      },
+      "MovieSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "A New Hope"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "1977-05-25"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "releaseDate"
+        ]
+      },
+      "MovieListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieSummaryDto"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "limit",
+          "total"
         ]
       }
     }
