@@ -14,6 +14,8 @@ import { MoviesService } from './movies.service';
 import { MoviesSyncService } from './movies-sync.service';
 import { SyncResultDto } from './dto/sync-result.dto';
 
+import { RateLimit } from '../rate-limit/rate-limit.guard';
+
 @ApiTags('movies')
 @Controller('movies')
 export class MoviesController {
@@ -23,6 +25,7 @@ export class MoviesController {
   ) {}
 
   @Post('sync')
+  @RateLimit('sync')
   @HttpCode(HttpStatus.OK)
   @RequireRole(UserRole.Admin)
   @ApiBearerAuth()

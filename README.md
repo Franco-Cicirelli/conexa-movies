@@ -83,3 +83,9 @@ La app en Heroku necesita Heroku Postgres (`DATABASE_URL`), `NODE_ENV=production
 La API emite logs JSON con ruta, estado, duración e ID de solicitud generado por el servidor. Usá el encabezado `X-Request-Id` para buscar el evento HTTP en stdout o en los logs de Heroku. No se registran cuerpos ni credenciales.
 
 `GET /internal/metrics` (Bearer ADMIN) devuelve acumulados por proceso de tráfico, latencia y sincronización. Cada serie incluye `count`, `totalMs` y `maxMs`; el promedio es `totalMs / count`. Los acumulados se reinician cuando se reinicia el proceso y no se suman automáticamente entre dynos.
+
+## Límites de solicitudes
+
+Por proceso y ventana de 60 segundos: `AUTH_RATE_LIMIT_PER_MINUTE` (30) se aplica por IP, con cuotas independientes para registro e inicio de sesión; `SYNC_RATE_LIMIT_PER_MINUTE` (12) se aplica por ID de ADMIN autenticado. Un límite devuelve `429` con `Retry-After` en segundos.
+
+Por defecto se usa la IP del socket y no se confía en cabeceras reenviadas. Activá `RATE_LIMIT_TRUST_HEROKU_ROUTER=true` **solo** en un dyno Common Runtime accesible exclusivamente por el [router de Heroku](https://devcenter.heroku.com/articles/http-routing#heroku-headers), que agrega a la derecha la IP que observó. Los valores previos de la cabecera no se usan. Si hay un proxy adicional, la cuota puede agrupar a sus clientes en su IP.
