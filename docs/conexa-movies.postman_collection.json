@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "Conexa Movies API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "movieId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Registrar usuario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/signup",
+        "description": "Devuelve 201 con id, email normalizado y role USER. Un payload inválido devuelve 400; repetir el mismo email devuelve 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"example-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Iniciar sesión",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "description": "Usá las credenciales de un usuario registrado. Devuelve 200 con el token Bearer y su vigencia, 400 para datos inválidos o 401 para credenciales incorrectas.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@example.com\",\n  \"password\": \"example-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Listar películas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/movies?page=1&limit=20",
+        "description": "Catálogo público paginado."
+      }
+    },
+    {
+      "name": "Ver detalle de película",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{userToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Requiere un token de rol USER (ADMIN recibe 403)."
+      }
+    },
+    {
+      "name": "Crear película",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies",
+        "description": "Crea una película manual; requiere ADMIN.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Película de ejemplo\",\n  \"releaseDate\": \"2025-05-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Editar película",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Actualiza los campos enviados. Requiere ADMIN.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Título actualizado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Eliminar película",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/{{movieId}}",
+        "description": "Baja lógica. Requiere ADMIN y devuelve 204 sin cuerpo."
+      }
+    },
+    {
+      "name": "Sincronizar películas desde SWAPI",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/movies/sync",
+        "description": "Requiere ADMIN. Devuelve los conteos received y applied."
+      }
+    }
+  ]
+}
