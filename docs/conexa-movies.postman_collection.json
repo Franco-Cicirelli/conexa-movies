@@ -197,7 +197,7 @@
           ]
         },
         "url": "{{baseUrl}}/movies/sync",
-        "description": "Requiere ADMIN. Devuelve los conteos received y applied. Si excedés la cuota, devuelve 429 con Retry-After en segundos."
+        "description": "Requiere ADMIN. Devuelve los conteos received y applied. Si excedés la cuota, devuelve 429 con Retry-After en segundos. Los fallos de SWAPI devuelven 502, 504 o 503 si el circuito está abierto."
       }
     }
   ]
