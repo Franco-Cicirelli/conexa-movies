@@ -20,3 +20,5 @@ Para cerrar cada etapa: lint, build y unitarias, pruebas HTTP sobre PostgreSQL a
 ## Línea base local
 
 Con Node 24, PostgreSQL de pruebas y una sola instancia: 20 solicitudes de calentamiento y luego 100 solicitudes secuenciales a `GET /movies?page=1&limit=20`. Antes de la caché: p50 **1,14 ms**, p95 **1,51 ms**, **0 errores**. No es un objetivo de producción.
+
+Misma prueba con caché caliente: p50 **0,44 ms**, p95 **0,71 ms**, **0 errores**. Las solicitudes de la página caliente no ejecutan consultas al repositorio; los contadores hit/miss se consultan en las métricas internas.
